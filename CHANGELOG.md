@@ -1,5 +1,24 @@
 # Changelog
 
+## 6.33.1 (2026-03-27)
+
+Full Changelog: [v6.33.0...v6.33.1](https://github.com/openai/openai-node/compare/v6.33.0...v6.33.1)
+
+### Bug Fixes
+
+* **api:** remove web_search_call.results from ResponseIncludable in responses ([160e506](https://github.com/openai/openai-node/commit/160e5060a7a6aaeac5c4c073b1d62ccae87fa0b9))
+
+
+### Chores
+
+* **internal:** codegen related update ([abbfd92](https://github.com/openai/openai-node/commit/abbfd9251f90140b5884117bfb1f2424a3d0b032))
+* **internal:** update multipart form array serialization ([0f95c71](https://github.com/openai/openai-node/commit/0f95c71b661b396010568d76cea9473b3bb061ea))
+
+
+### Documentation
+
+* **api:** add multi-file ingestion recommendations to vector-stores files/file-batches ([7a1dcdb](https://github.com/openai/openai-node/commit/7a1dcdb26735fc0242be62724ad15da3faa52d31))
+
 ## 6.33.0 (2026-03-25)
 
 Full Changelog: [v6.32.0...v6.33.0](https://github.com/openai/openai-node/compare/v6.32.0...v6.33.0)
