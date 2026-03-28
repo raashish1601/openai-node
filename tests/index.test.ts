@@ -250,6 +250,43 @@ describe('instantiate client', () => {
     });
   });
 
+  test('default fetch syncs env-loaded extra CA certificates into the Node TLS defaults when supported', () => {
+    process.env['NODE_EXTRA_CA_CERTS'] = '/tmp/corporate-ca-chain.pem';
+
+    const defaultCACertificates = ['default-cert'];
+    const setDefaultCACertificates = jest.fn();
+    const getBuiltinModuleSpy = jest
+      .spyOn(process as any, 'getBuiltinModule')
+      .mockImplementation((id: string) =>
+        id === 'node:tls' ?
+          {
+            getCACertificates: (type?: string) => (type === 'extra' ? ['extra-cert'] : defaultCACertificates),
+            setDefaultCACertificates,
+          }
+        : undefined,
+      );
+
+    try {
+      new OpenAI({ apiKey: 'My API Key' });
+      expect(setDefaultCACertificates).toHaveBeenCalledWith(defaultCACertificates);
+    } finally {
+      getBuiltinModuleSpy.mockRestore();
+    }
+  });
+
+  test('default fetch skips the Node TLS sync when NODE_EXTRA_CA_CERTS is unset', () => {
+    delete process.env['NODE_EXTRA_CA_CERTS'];
+
+    const getBuiltinModuleSpy = jest.spyOn(process as any, 'getBuiltinModule');
+
+    try {
+      new OpenAI({ apiKey: 'My API Key' });
+      expect(getBuiltinModuleSpy).not.toHaveBeenCalled();
+    } finally {
+      getBuiltinModuleSpy.mockRestore();
+    }
+  });
+
   test('custom signal', async () => {
     const client = new OpenAI({
       baseURL: process.env['TEST_API_BASE_URL'] ?? 'http://127.0.0.1:4010',

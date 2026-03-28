@@ -12,12 +12,44 @@ import type { ReadableStream } from './shim-types';
 
 export function getDefaultFetch(): Fetch {
   if (typeof fetch !== 'undefined') {
+    syncNodeExtraCACertsIntoDefaultTLSStore();
     return fetch as any;
   }
 
   throw new Error(
     '`fetch` is not defined as a global; Either pass `fetch` to the client, `new OpenAI({ fetch })` or polyfill the global, `globalThis.fetch = fetch`',
   );
+}
+
+function syncNodeExtraCACertsIntoDefaultTLSStore(): void {
+  const process = (globalThis as any).process as
+    | {
+        env?: { NODE_EXTRA_CA_CERTS?: string };
+        getBuiltinModule?: (id: string) => unknown;
+      }
+    | undefined;
+
+  if (!process?.env?.NODE_EXTRA_CA_CERTS || typeof process.getBuiltinModule !== 'function') {
+    return;
+  }
+
+  const tls = process.getBuiltinModule('node:tls') as
+    | {
+        getCACertificates?: (type?: string) => string[];
+        setDefaultCACertificates?: (certs: string[]) => void;
+      }
+    | undefined;
+
+  if (!tls?.getCACertificates || !tls?.setDefaultCACertificates) {
+    return;
+  }
+
+  const extraCACertificates = tls.getCACertificates('extra');
+  if (!Array.isArray(extraCACertificates) || extraCACertificates.length === 0) {
+    return;
+  }
+
+  tls.setDefaultCACertificates(tls.getCACertificates('default'));
 }
 
 type ReadableStreamArgs = ConstructorParameters<typeof ReadableStream>;
